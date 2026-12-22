@@ -5,7 +5,15 @@ import { RestaurantCard } from '../components/restaurants/RestaurantCard';
 import { getRestaurants } from '../services/restaurantService';
 import type { Restaurant } from '../types/restaurant';
 
-const CUISINE_FILTERS = ['All', 'Biriyani', 'Kabab', 'Burgers'] as const;
+const CUISINE_FILTERS = [
+  'All',
+  'Biriyani',
+  'Kabab',
+  'Burgers',
+  'Pizza',
+  'Fried Chicken',
+  'Thai',
+] as const;
 
 export function RestaurantsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
