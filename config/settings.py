@@ -12,6 +12,7 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 
 import os
 from pathlib import Path
+from urllib.parse import parse_qs, unquote, urlparse
 from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
@@ -40,7 +41,16 @@ if not SECRET_KEY:
             "DJANGO_SECRET_KEY environment variable is required when DEBUG is False."
         )
 
-ALLOWED_HOSTS = []
+def csv_env(name, default=''):
+    return [value.strip() for value in os.environ.get(name, default).split(',') if value.strip()]
+
+
+ALLOWED_HOSTS = csv_env('DJANGO_ALLOWED_HOSTS')
+render_hostname = os.environ.get('RENDER_EXTERNAL_HOSTNAME', '').strip()
+if render_hostname and render_hostname not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append(render_hostname)
+if DEBUG and not ALLOWED_HOSTS:
+    ALLOWED_HOSTS = ['localhost', '127.0.0.1']
 
 
 # Application definition
@@ -94,61 +104,109 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
+database_url = os.environ.get('DATABASE_URL', '').strip()
 raw_db_engine = os.environ.get('DB_ENGINE')
 
-if raw_db_engine is None:
-    # Absent from environment -> default to SQLite
-    DB_ENGINE = 'sqlite'
-else:
-    DB_ENGINE = raw_db_engine.strip().lower()
-
-if DB_ENGINE == 'sqlite':
-    DATABASES = {
-        'default': {
-            'ENGINE': 'django.db.backends.sqlite3',
-            'NAME': BASE_DIR / 'db.sqlite3',
-        }
-    }
-elif DB_ENGINE == 'mysql':
-    db_name = os.environ.get('DB_NAME')
-    db_user = os.environ.get('DB_USER')
-    db_password = os.environ.get('DB_PASSWORD')
-
-    missing_fields = []
-    if not db_name:
-        missing_fields.append('DB_NAME')
-    if not db_user:
-        missing_fields.append('DB_USER')
-    if not db_password:
-        missing_fields.append('DB_PASSWORD')
-
-    if missing_fields:
+if database_url:
+    parsed_db = urlparse(database_url)
+    if parsed_db.scheme not in ('postgres', 'postgresql'):
         raise ImproperlyConfigured(
-            f"Missing required MySQL database setting(s): {', '.join(missing_fields)}."
+            "DATABASE_URL must use the 'postgres://' or 'postgresql://' scheme."
         )
 
+    pg_name = parsed_db.path.lstrip('/')
+    pg_user = unquote(parsed_db.username or '')
+    pg_password = unquote(parsed_db.password or '')
+    pg_host = parsed_db.hostname or ''
+    pg_port = str(parsed_db.port or 5432)
+
+    missing_pg_fields = []
+    if not pg_name:
+        missing_pg_fields.append('database name')
+    if not pg_user:
+        missing_pg_fields.append('username')
+    if not pg_password:
+        missing_pg_fields.append('password')
+    if not pg_host:
+        missing_pg_fields.append('hostname')
+
+    if missing_pg_fields:
+        raise ImproperlyConfigured(
+            f"DATABASE_URL is missing required field(s): {', '.join(missing_pg_fields)}."
+        )
+
+    query_params = parse_qs(parsed_db.query)
+    sslmode = query_params.get('sslmode', ['require'])[0]
+
     DATABASES = {
         'default': {
-            'ENGINE': 'django.db.backends.mysql',
-            'NAME': db_name,
-            'USER': db_user,
-            'PASSWORD': db_password,
-            'HOST': os.environ.get('DB_HOST', '127.0.0.1'),
-            'PORT': os.environ.get('DB_PORT', '3306'),
+            'ENGINE': 'django.db.backends.postgresql',
+            'NAME': pg_name,
+            'USER': pg_user,
+            'PASSWORD': pg_password,
+            'HOST': pg_host,
+            'PORT': pg_port,
+            'CONN_MAX_AGE': int(os.environ.get('DB_CONN_MAX_AGE', '600')),
+            'CONN_HEALTH_CHECKS': True,
             'OPTIONS': {
-                'charset': 'utf8mb4',
-                'init_command': "SET sql_mode='STRICT_TRANS_TABLES'",
+                'sslmode': sslmode,
             },
         }
     }
-elif not DB_ENGINE:
-    raise ImproperlyConfigured(
-        "DB_ENGINE cannot be empty when defined. Supported engines are 'mysql' and 'sqlite'."
-    )
 else:
-    raise ImproperlyConfigured(
-        f"Unsupported DB_ENGINE '{raw_db_engine}'. Supported engines are 'mysql' and 'sqlite'."
-    )
+    if raw_db_engine is None:
+        # Absent from environment -> default to SQLite
+        DB_ENGINE = 'sqlite'
+    else:
+        DB_ENGINE = raw_db_engine.strip().lower()
+
+    if DB_ENGINE == 'sqlite':
+        DATABASES = {
+            'default': {
+                'ENGINE': 'django.db.backends.sqlite3',
+                'NAME': BASE_DIR / 'db.sqlite3',
+            }
+        }
+    elif DB_ENGINE == 'mysql':
+        db_name = os.environ.get('DB_NAME')
+        db_user = os.environ.get('DB_USER')
+        db_password = os.environ.get('DB_PASSWORD')
+
+        missing_fields = []
+        if not db_name:
+            missing_fields.append('DB_NAME')
+        if not db_user:
+            missing_fields.append('DB_USER')
+        if not db_password:
+            missing_fields.append('DB_PASSWORD')
+
+        if missing_fields:
+            raise ImproperlyConfigured(
+                f"Missing required MySQL database setting(s): {', '.join(missing_fields)}."
+            )
+
+        DATABASES = {
+            'default': {
+                'ENGINE': 'django.db.backends.mysql',
+                'NAME': db_name,
+                'USER': db_user,
+                'PASSWORD': db_password,
+                'HOST': os.environ.get('DB_HOST', '127.0.0.1'),
+                'PORT': os.environ.get('DB_PORT', '3306'),
+                'OPTIONS': {
+                    'charset': 'utf8mb4',
+                    'init_command': "SET sql_mode='STRICT_TRANS_TABLES'",
+                },
+            }
+        }
+    elif not DB_ENGINE:
+        raise ImproperlyConfigured(
+            "DB_ENGINE cannot be empty when defined. Supported engines are 'mysql' and 'sqlite'."
+        )
+    else:
+        raise ImproperlyConfigured(
+            f"Unsupported DB_ENGINE '{raw_db_engine}'. Supported engines are 'mysql' and 'sqlite'."
+        )
 
 
 # Password validation
@@ -186,6 +244,13 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
 STATIC_URL = 'static/'
+STATIC_ROOT = BASE_DIR / 'staticfiles'
+STORAGES = {
+    'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
+    'staticfiles': {'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage'},
+}
+
+MIDDLEWARE.insert(1, 'whitenoise.middleware.WhiteNoiseMiddleware')
 
 
 # Email
@@ -194,13 +259,19 @@ STATIC_URL = 'static/'
 EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 
 # CORS Configuration
-raw_cors_origins = os.environ.get(
+CORS_ALLOWED_ORIGINS = csv_env(
     'CORS_ALLOWED_ORIGINS',
-    'http://localhost:5173,http://127.0.0.1:5173',
+    'http://localhost:5173,http://127.0.0.1:5173' if DEBUG else '',
 )
-CORS_ALLOWED_ORIGINS = [
-    origin.strip() for origin in raw_cors_origins.split(',') if origin.strip()
-]
+CSRF_TRUSTED_ORIGINS = csv_env(
+    'CSRF_TRUSTED_ORIGINS',
+    ','.join(CORS_ALLOWED_ORIGINS),
+)
+
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+if not DEBUG:
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
 
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': [

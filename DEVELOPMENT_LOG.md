@@ -26,7 +26,7 @@ Phase 3 — UI/UX Design & Homepage Implementation
 - Removed Model Context Protocol (MCP) integration (`mcp server/`, `core/services/mcp_gemini_service.py`, `core/test_mcp_gemini.py`), cleaned MCP settings/views/env/docs, and removed `mcp` dependency while preserving Gemini AI chatbot
 
 ## In Progress
-- None
+- Render and Vercel deployment preparation
 
 ## Pending
 - Authentication (Registration, Login, Logout, User profile)
@@ -34,6 +34,14 @@ Phase 3 — UI/UX Design & Homepage Implementation
 
 ## Problems
 - `python manage.py test` failed with MySQL error 1044: `Access denied for user 'foodease_user'@'127.0.0.1' to database 'test_foodease'` (user lacks `CREATE`/access privileges on `test_foodease`).
+- Deployment is prepared but still needs Render/Vercel project settings and production domains; these cannot be completed from the local repository alone.
+- Render free services do not run `preDeployCommand`; backend migrations are included in the build command for the selected free plan. Production `requirements.txt` excludes the local-only MySQL driver to avoid Linux native-library build failures on the PostgreSQL service; `requirements-local.txt` adds it for local development.
+
+## Deployment Preparation (2026-12-22)
+- Preserved the pre-existing PostgreSQL changes in `.env.example`, `config/settings.py`, and `requirements.txt`; verified Neon connectivity with the project virtual environment and seeded the empty database using the existing idempotent command (12 restaurants, 90 menu items).
+- Added Render production host, CORS, CSRF, proxy HTTPS and WhiteNoise static-file configuration; added Gunicorn/WhiteNoise dependencies and `render.yaml`.
+- Added Vercel SPA build/output/rewrites configuration in `frontend/vercel.json`; set production `VITE_API_BASE_URL` in Vercel to the deployed Render API origin.
+- Verified Django static collection (154 files) and frontend production build. Django reports four existing `DEFAULT_AUTO_FIELD` warnings.
 
 ## Next Task
 Review homepage design, then begin Authentication (backend models + frontend forms).

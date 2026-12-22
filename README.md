@@ -98,10 +98,10 @@ FoodEase/
    # Windows PowerShell:
    .\venv\Scripts\Activate.ps1
    ```
-2. **Install Backend Dependencies:** *[PLANNED]*
+2. **Install Backend Dependencies:**
    ```powershell
-   # Exact MySQL driver and packages will be installed once verified with Python 3.14:
-   pip install django djangorestframework django-cors-headers python-dotenv
+   # Production dependencies plus the local MySQL driver:
+   pip install -r requirements-local.txt
    ```
 3. **Configure Environment Variables:** *[PLANNED]*
    Create a `.env` file at the root to store Django `SECRET_KEY` and MySQL credentials.
