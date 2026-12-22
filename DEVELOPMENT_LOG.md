@@ -38,6 +38,7 @@ Phase 3 — UI/UX Design & Homepage Implementation
 - Render free services do not run `preDeployCommand`; backend migrations are included in the build command for the selected free plan. Production `requirements.txt` excludes the local-only MySQL driver to avoid Linux native-library build failures on the PostgreSQL service; `requirements-local.txt` adds it for local development.
 - The Render Blueprint asks only for `DJANGO_SECRET_KEY` and `DATABASE_URL`; CORS/CSRF origins stay empty until the Vercel public origin is known.
 - Configured the React API client to use `VITE_API_BASE_URL` when set, localhost only for development, and the deployed Render API URL as the production fallback. Vercel deployment itself remains pending.
+- Removed the backend connectivity diagnostic from the customer-facing homepage while retaining its reusable component and health-check service for developer use.
 
 ## Deployment Preparation (2026-12-22)
 - Preserved the pre-existing PostgreSQL changes in `.env.example`, `config/settings.py`, and `requirements.txt`; verified Neon connectivity with the project virtual environment and seeded the empty database using the existing idempotent command (12 restaurants, 90 menu items).

@@ -22,6 +22,7 @@
 - [x] Configure free-plan migration command and split local MySQL driver dependencies
 - [x] Add Vercel SPA deployment configuration
 - [x] Configure frontend production API fallback to Render
+- [x] Remove the diagnostic connectivity panel from the public homepage, preserving its developer component and health endpoint
 - [ ] Set `VITE_API_BASE_URL` in Vercel and add its origin to Render CORS/CSRF settings
 - [x] Verify Neon connection and seed restaurant/menu data (12 / 90)
 - [ ] Set production environment variables and domains in Render/Vercel, then deploy

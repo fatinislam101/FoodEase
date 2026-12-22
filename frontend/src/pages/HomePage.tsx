@@ -4,7 +4,6 @@ import { FeaturedRestaurantsSection } from '../components/home/FeaturedRestauran
 import { HeroSection } from '../components/home/HeroSection';
 import { PopularDishesSection } from '../components/home/PopularDishesSection';
 import { PromoBannerSection } from '../components/home/PromoBannerSection';
-import { ApiHealthStatus } from '../components/common/ApiHealthStatus';
 
 export function HomePage() {
   return (
@@ -15,7 +14,6 @@ export function HomePage() {
       <FeaturedRestaurantsSection />
       <PopularDishesSection />
       <AiAssistantSection />
-      <ApiHealthStatus />
     </div>
   );
 }
