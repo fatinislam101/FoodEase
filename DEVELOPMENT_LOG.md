@@ -36,6 +36,7 @@ Phase 3 — UI/UX Design & Homepage Implementation
 - `python manage.py test` failed with MySQL error 1044: `Access denied for user 'foodease_user'@'127.0.0.1' to database 'test_foodease'` (user lacks `CREATE`/access privileges on `test_foodease`).
 - Deployment is prepared but still needs Render/Vercel project settings and production domains; these cannot be completed from the local repository alone.
 - Render free services do not run `preDeployCommand`; backend migrations are included in the build command for the selected free plan. Production `requirements.txt` excludes the local-only MySQL driver to avoid Linux native-library build failures on the PostgreSQL service; `requirements-local.txt` adds it for local development.
+- The Render Blueprint asks only for `DJANGO_SECRET_KEY` and `DATABASE_URL`; CORS/CSRF origins stay empty until the Vercel public origin is known.
 
 ## Deployment Preparation (2026-12-22)
 - Preserved the pre-existing PostgreSQL changes in `.env.example`, `config/settings.py`, and `requirements.txt`; verified Neon connectivity with the project virtual environment and seeded the empty database using the existing idempotent command (12 restaurants, 90 menu items).
