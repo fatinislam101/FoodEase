@@ -6,7 +6,7 @@ This document outlines the architectural plan for **FoodEase**, an AI-powered fo
 
 ## 1. High-Level Architecture Overview
 
-The system is designed around a decoupled client-server architecture with an AI orchestration and tool integration layer:
+The system is designed around a decoupled client-server architecture with a backend AI orchestration layer:
 
 ```mermaid
 flowchart TD
@@ -22,15 +22,13 @@ flowchart TD
         Database[("MySQL Database [Locally Installed, Connection Planned]")]
     end
 
-    subgraph AILayer ["AI & Integration Layer (Planned)"]
+    subgraph AILayer ["AI Layer (Planned)"]
         Gemini["Google Gemini API [Planned]"]
-        MCP["MCP Integration [Planned]"]
     end
 
     Frontend --> Backend
     Backend --> Database
     Backend --> Gemini
-    Backend <--> MCP
 ```
 
 ---
@@ -44,7 +42,6 @@ flowchart TD
 | **Backend** | Django 6.1.3 & DRF | **Starter skeleton present:** `config/` (settings, urls) and `core/` (models, views) initialized at root on Python 3.14.7. | Django REST Framework API providing endpoints for user authentication, restaurant and menu browsing, and meal assistance. |
 | **Database** | Database Engine | **Default SQLite placeholder:** `db.sqlite3` configuration in `settings.py`. Migrations not yet run. | **MySQL Server 8.0.46** connected via Django ORM. Python driver selection (`mysqlclient` vs. `pymysql`) pending compatibility testing on Python 3.14.7. |
 | **AI Assistant** | Gemini API | **Not yet integrated.** | Backend-orchestrated Google Gemini API calls for contextual meal recommendations, dietary guidance, and conversational assistance. |
-| **Tool Integration**| Model Context Protocol (MCP) | **Not yet integrated:** `mcp server/` directory is currently empty. | MCP interface allowing the Gemini model to interact with backend data tools (e.g. querying food items, checking allergy restrictions). |
 
 ---
 
@@ -62,15 +59,12 @@ flowchart TD
 
 ---
 
-## 4. AI & Tool Integration Layer (Planned)
+## 4. AI Integration Layer (Planned)
 
 1. **Backend-Centric AI Orchestration:**
    - The frontend will **never** communicate directly with the Gemini API.
    - All AI interactions will be handled by authenticated Django backend endpoints (`/api/assistant/`).
    - This ensures Gemini API keys remain confidential and enables the backend to enforce rate limits, validate user inputs, and append relevant context.
-2. **Model Context Protocol (MCP):**
-   - The `mcp server/` folder is reserved for the MCP integration layer.
-   - When implemented, MCP tools will allow the AI assistant to perform structured actions and lookups against the application data layer in a standardized manner.
 
 ---
 

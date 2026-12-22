@@ -1,0 +1,40 @@
+from django.urls import path
+from core.views import (
+    admin_dashboard_stats,
+    admin_order_list,
+    admin_order_update_status,
+    assistant_chat,
+    current_user,
+    health_check,
+    login_user,
+    logout_user,
+    menu_item_detail,
+    menu_item_list_create,
+    order_list_create,
+    register_user,
+    restaurant_detail,
+    restaurant_list_create,
+    restaurant_menu,
+)
+
+urlpatterns = [
+    path('health/', health_check, name='health-check'),
+    path('auth/register/', register_user, name='auth-register'),
+    path('auth/login/', login_user, name='auth-login'),
+    path('auth/logout/', logout_user, name='auth-logout'),
+    path('auth/me/', current_user, name='auth-me'),
+    path('orders/', order_list_create, name='order-list-create'),
+    path('restaurants/', restaurant_list_create, name='restaurant-list-create'),
+    path('restaurants/<str:restaurant_id>/', restaurant_detail, name='restaurant-detail'),
+    path('restaurants/<str:restaurant_id>/menu/', restaurant_menu, name='restaurant-menu'),
+    path('menu-items/', menu_item_list_create, name='menu-item-list-create'),
+    path('menu-items/<str:item_id>/', menu_item_detail, name='menu-item-detail'),
+    path('assistant/chat/', assistant_chat, name='assistant-chat'),
+    path('admin/dashboard/', admin_dashboard_stats, name='admin-dashboard'),
+    path('admin/orders/', admin_order_list, name='admin-orders'),
+    path(
+        'admin/orders/<int:order_id>/status/',
+        admin_order_update_status,
+        name='admin-order-status',
+    ),
+]

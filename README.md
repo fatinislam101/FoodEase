@@ -25,7 +25,6 @@ FoodEase is an AI-powered food and meal assistance web application designed to h
 
 ### AI & Integration (Planned)
 - **LLM / AI Model:** Google Gemini API
-- **Tool / Context Layer:** Model Context Protocol (MCP)
 
 ### Tooling & Environment
 - **Version Control:** Git, GitHub
@@ -46,7 +45,7 @@ FoodEase is an AI-powered food and meal assistance web application designed to h
   - Frontend initialization (Vite + React + TypeScript + Tailwind CSS).
   - Django REST Framework installation and configuration.
   - MySQL database connection and driver verification.
-  - Gemini API and MCP integration layer.
+  - Gemini API integration layer.
 
 ---
 
@@ -70,7 +69,6 @@ FoodEase/
 ├── docs/                    # Documentation directory (Existing, currently empty)
 ├── frontend/                # Frontend directory (Existing, folder structure only; build uninitialized)
 │   └── src/                 # Empty subdirectories for planned feature architecture
-├── mcp server/              # Directory reserved for MCP server implementation (Existing, currently empty)
 ├── venv/                    # Python 3.14.7 virtual environment (Existing, ignored by Git)
 ├── .gitignore               # Version control ignore configuration (Existing)
 ├── AGENTS.md                # Project development rules and guidelines (Existing)
