@@ -1,8 +1,12 @@
 import axios from 'axios';
 import type { HealthCheckResponse } from '../types/api';
 
+const DEFAULT_API_BASE_URL = import.meta.env.PROD
+  ? 'https://foodease-m6uf.onrender.com'
+  : 'http://127.0.0.1:8000';
+
 export const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL?.trim() || 'http://127.0.0.1:8000';
+  import.meta.env.VITE_API_BASE_URL?.trim() || DEFAULT_API_BASE_URL;
 
 export const AUTH_TOKEN_STORAGE_KEY = 'foodease_auth_token';
 

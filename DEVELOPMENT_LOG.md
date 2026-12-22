@@ -26,7 +26,7 @@ Phase 3 — UI/UX Design & Homepage Implementation
 - Removed Model Context Protocol (MCP) integration (`mcp server/`, `core/services/mcp_gemini_service.py`, `core/test_mcp_gemini.py`), cleaned MCP settings/views/env/docs, and removed `mcp` dependency while preserving Gemini AI chatbot
 
 ## In Progress
-- Render and Vercel deployment preparation
+- Vercel frontend deployment preparation
 
 ## Pending
 - Authentication (Registration, Login, Logout, User profile)
@@ -37,6 +37,7 @@ Phase 3 — UI/UX Design & Homepage Implementation
 - Deployment is prepared but still needs Render/Vercel project settings and production domains; these cannot be completed from the local repository alone.
 - Render free services do not run `preDeployCommand`; backend migrations are included in the build command for the selected free plan. Production `requirements.txt` excludes the local-only MySQL driver to avoid Linux native-library build failures on the PostgreSQL service; `requirements-local.txt` adds it for local development.
 - The Render Blueprint asks only for `DJANGO_SECRET_KEY` and `DATABASE_URL`; CORS/CSRF origins stay empty until the Vercel public origin is known.
+- Configured the React API client to use `VITE_API_BASE_URL` when set, localhost only for development, and the deployed Render API URL as the production fallback. Vercel deployment itself remains pending.
 
 ## Deployment Preparation (2026-12-22)
 - Preserved the pre-existing PostgreSQL changes in `.env.example`, `config/settings.py`, and `requirements.txt`; verified Neon connectivity with the project virtual environment and seeded the empty database using the existing idempotent command (12 restaurants, 90 menu items).
